@@ -1,0 +1,80 @@
+# API Security Testing Framework - Default Configuration
+# =====================================================
+
+target:
+  base_url: "http://localhost:5000"
+  spec_file: ""                    # Path to OpenAPI/Swagger JSON spec (optional)
+  auth:
+    type: "jwt"                    # jwt | bearer | apikey | basic | none
+    token: ""                      # Pre-authenticated token
+    username: ""
+    password: ""
+    login_endpoint: "/api/auth/login"
+    token_field: "token"           # JSON field containing token in login response
+
+modules:
+  auth_bypass:
+    enabled: true
+    jwt_algorithms: ["none", "HS256", "HS384", "HS512"]
+    test_expired: true
+    test_tampered: true
+    test_none_algorithm: true
+    test_weak_secrets:
+      - "secret"
+      - "password"
+      - "123456"
+      - "admin"
+      - "key"
+      - "jwt_secret"
+
+  bola_idor:
+    enabled: true
+    id_range: [1, 20]              # Range of IDs to enumerate
+    id_field_names: ["id", "user_id", "uid", "account_id", "order_id"]
+    test_methods: ["GET", "PUT", "DELETE"]
+
+  fuzzer:
+    enabled: true
+    max_payloads_per_param: 25
+    test_sql_injection: true
+    test_xss: true
+    test_command_injection: true
+    test_type_confusion: true
+    test_boundary_values: true
+    timeout_seconds: 10
+
+  rate_limit:
+    enabled: true
+    requests_count: 50
+    time_window_seconds: 10
+    threshold_percentage: 95       # If >95% succeed, rate limiting is weak/absent
+
+  data_exposure:
+    enabled: true
+    sensitive_patterns:
+      - "password"
+      - "passwd"
+      - "secret"
+      - "token"
+      - "api_key"
+      - "apikey"
+      - "ssn"
+      - "credit_card"
+      - "private_key"
+      - "auth"
+    check_verbose_errors: true
+    check_stack_traces: true
+    check_internal_ips: true
+
+reporting:
+  output_dir: "./reports"
+  formats: ["json", "html"]
+  include_evidence: true
+  include_request_response: true
+
+general:
+  timeout: 15
+  delay_between_requests: 0.1     # seconds
+  user_agent: "API-Security-Tester/1.0"
+  verify_ssl: false
+  verbose: true

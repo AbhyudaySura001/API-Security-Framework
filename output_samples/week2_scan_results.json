@@ -1,0 +1,918 @@
+ * Serving Flask app 'vulnerable_api.app'
+ * Debug mode: off
+[+] [21:37:56] Loaded 8 endpoints from manual list
+[+] [21:37:56] ============================================================
+[+] [21:37:56] API Security Testing Framework v1.0
+[+] [21:37:56] ============================================================
+[+] [21:37:56] Target: http://127.0.0.1:5053
+[+] [21:37:56] Authenticating at http://127.0.0.1:5053/api/auth/login
+[+] [21:37:57] Authentication successful, token obtained
+[+] [21:37:57] 
+[+] [21:37:57] ==================================================
+[+] [21:37:57] Running module: AUTH_BYPASS
+[+] [21:37:57] ==================================================
+[+] [21:37:57] Testing with JWT token: eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJ1c2VyX2lkI...
+[+] [21:37:57] Analyzing JWT token structure...
+[!] [21:37:57] [INFO] JWT Analysis: Using HS256 - ensure secret is strong (>256 bits)
+[!] [21:37:57] [INFO] JWT Analysis: Role/permission field found: 'role' = 'user' (privilege escalation target)
+[+] [21:37:57] Testing JWT 'none' algorithm bypass...
+[!] [21:37:57] [CRITICAL] JWT 'none' Algorithm Bypass Accepted
+[!] [21:37:57] [CRITICAL] JWT 'none' Algorithm Bypass Accepted
+[!] [21:37:57] [CRITICAL] JWT 'none' Algorithm Bypass Accepted
+[+] [21:37:57] Testing JWT payload tampering...
+[!] [21:37:57] [CRITICAL] JWT Signature Verification Bypass
+[!] [21:37:57] [CRITICAL] JWT Signature Verification Bypass
+[!] [21:37:57] [CRITICAL] JWT Signature Verification Bypass
+[!] [21:37:58] [CRITICAL] JWT Signature Verification Bypass
+[!] [21:37:58] [CRITICAL] JWT Signature Verification Bypass
+[+] [21:37:58] Testing expired token acceptance...
+[!] [21:37:58] [HIGH] Expired JWT Token Accepted
+[+] [21:37:58] Testing for weak JWT secret...
+[X] [21:37:58] JWT secret CRACKED: 'supersecret'
+[!] [21:37:58] [CRITICAL] Weak JWT Secret: 'supersecret'
+[X] [21:37:58] Forged admin token: eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJ1c2VyX2lkIjogMiwgInV...
+[+] [21:37:58] Testing JWT algorithm confusion attack...
+[!] [21:37:58] [CRITICAL] JWT Algorithm Confusion: alg_confusion_RS256_to_HS256
+[!] [21:37:58] [CRITICAL] JWT Algorithm Confusion: alg_confusion_RS256_to_HS256
+[!] [21:37:58] [CRITICAL] JWT Algorithm Confusion: alg_confusion_RS256_to_HS256
+[!] [21:37:58] [CRITICAL] JWT Algorithm Confusion: alg_confusion_RS384_to_HS384
+[!] [21:37:58] [CRITICAL] JWT Algorithm Confusion: alg_confusion_RS384_to_HS384
+[!] [21:37:58] [CRITICAL] JWT Algorithm Confusion: alg_confusion_RS384_to_HS384
+[+] [21:37:58] Testing JWT kid header injection...
+[!] [21:37:59] [CRITICAL] JWT kid Injection: empty_kid
+[!] [21:37:59] [CRITICAL] JWT kid Injection: path_traversal_null
+[!] [21:37:59] [CRITICAL] JWT kid Injection: path_traversal_hostname
+[!] [21:37:59] [CRITICAL] JWT kid Injection: sqli_kid
+[!] [21:37:59] [CRITICAL] JWT kid Injection: known_kid
+[!] [21:37:59] [CRITICAL] JWT kid Injection: absolute_null
+[+] [21:37:59] Testing JWT JWK/JKU header injection...
+[!] [21:37:59] [CRITICAL] JWT Header Injection: jwk_header_injection
+[!] [21:37:59] [CRITICAL] JWT Header Injection: jku_header_injection
+[+] [21:37:59] Testing JWT claim-based privilege escalation...
+[!] [21:37:59] [CRITICAL] JWT Claim Escalation: role_to_admin
+[!] [21:37:59] [CRITICAL] JWT Claim Escalation: role_to_superadmin
+[!] [21:38:00] [CRITICAL] JWT Claim Escalation: admin_flags
+[!] [21:38:00] [CRITICAL] JWT Claim Escalation: wildcard_permissions
+[!] [21:38:00] [CRITICAL] JWT Claim Escalation: scope_escalation
+[!] [21:38:00] [CRITICAL] JWT Claim Escalation: group_escalation
+[!] [21:38:00] [CRITICAL] JWT Claim Escalation: userid_swap_to_1
+[+] [21:38:00] Analyzing token age and lifetime...
+[+] [21:38:00] Testing token replay attack scenarios...
+[!] [21:38:00] [HIGH] Token Replay: Expired Token Accepted
+[+] [21:38:00] Logout endpoint found: /api/auth/logout
+[!] [21:38:00] [HIGH] Token Replay: Post-Logout Token Still Valid
+[+] [21:38:00] Testing refresh token abuse patterns...
+[+] [21:38:01] Testing for missing authentication...
+[!] [21:38:01] [HIGH] Missing Authentication: GET /api/config
+[!] [21:38:02] [HIGH] Missing Authentication: GET /api/debug
+[+] [21:38:02] Testing auth header manipulation...
+[!] [21:38:03] [HIGH] Auth Bypass via Header: X-Forwarded-For
+[!] [21:38:03] [HIGH] Auth Bypass via Header: X-Original-URL
+[!] [21:38:03] [HIGH] Auth Bypass via Header: X-Custom-IP-Authorization
+[!] [21:38:03] [HIGH] Auth Bypass via Header: X-Forwarded-Host
+[!] [21:38:03] [HIGH] Auth Bypass via Header: X-Real-IP
+[!] [21:38:04] [HIGH] Auth Bypass via Header: X-Remote-Addr
+[+] [21:38:04] Testing for default credentials...
+[+] [21:38:04] Testing default creds on /api/auth/login
+[!] [21:38:04] [CRITICAL] Default Credentials: admin/admin
+[+] [21:38:05] Testing for credential enumeration...
+[+] [21:38:05] Testing account lockout mechanism...
+[!] [21:38:06] [MEDIUM] No Account Lockout Mechanism
+[+] [21:38:06] Testing for session fixation...
+[!] [21:38:06] [MEDIUM] Session Cookie Missing HttpOnly Flag
+[!] [21:38:06] [MEDIUM] Session Cookie Missing Secure Flag
+[!] [21:38:06] [LOW] Session Cookie Missing SameSite Attribute
+[+] [21:38:06] Testing concurrent session handling...
+[!] [21:38:07] [LOW] Unlimited Concurrent Sessions Allowed
+[+] [21:38:07] Module auth_bypass completed: 49 findings
+[+] [21:38:07] 
+[+] [21:38:07] ============================================================
+{
+  "scan_info": {
+    "target": "http://127.0.0.1:5053",
+    "scan_date": "2026-04-22 21:38:07",
+    "framework_version": "1.0",
+    "module": "auth_bypass (Week 2 Enhanced)",
+    "total_findings": 49,
+    "severity_breakdown": {
+      "CRITICAL": 31,
+      "HIGH": 11,
+      "MEDIUM": 3,
+      "LOW": 2,
+      "INFO": 2
+    },
+    "endpoints_tested": 8
+  },
+  "findings": [
+    {
+      "module": "auth_bypass",
+      "severity": "CRITICAL",
+      "title": "JWT 'none' Algorithm Bypass Accepted",
+      "description": "Server accepted JWT with algorithm='alg=None (no signature)'. Any user can forge tokens without the secret key.",
+      "endpoint": "/api/profile",
+      "method": "GET",
+      "evidence": {
+        "forged_token": "eyJ0eXAiOiAiSldUIiwgImFsZyI6ICJOb25lIn0.eyJ1c2VyX2lkIjoyLCJ1c2VybmFtZSI6ImpvaG4i...",
+        "technique": "alg=None (no signature)",
+        "response_code": 200
+      },
+      "remediation": "Explicitly validate the JWT algorithm server-side. Reject tokens with 'none' algorithm. Whitelist allowed algorithms.",
+      "cwe_id": "CWE-345",
+      "owasp_category": "API2:2023 Broken Authentication"
+    },
+    {
+      "module": "auth_bypass",
+      "severity": "CRITICAL",
+      "title": "JWT 'none' Algorithm Bypass Accepted",
+      "description": "Server accepted JWT with algorithm='alg=NONE (no signature)'. Any user can forge tokens without the secret key.",
+      "endpoint": "/api/profile",
+      "method": "GET",
+      "evidence": {
+        "forged_token": "eyJ0eXAiOiAiSldUIiwgImFsZyI6ICJOT05FIn0.eyJ1c2VyX2lkIjoyLCJ1c2VybmFtZSI6ImpvaG4i...",
+        "technique": "alg=NONE (no signature)",
+        "response_code": 200
+      },
+      "remediation": "Explicitly validate the JWT algorithm server-side. Reject tokens with 'none' algorithm. Whitelist allowed algorithms.",
+      "cwe_id": "CWE-345",
+      "owasp_category": "API2:2023 Broken Authentication"
+    },
+    {
+      "module": "auth_bypass",
+      "severity": "CRITICAL",
+      "title": "JWT 'none' Algorithm Bypass Accepted",
+      "description": "Server accepted JWT with algorithm='alg=nOnE (no signature)'. Any user can forge tokens without the secret key.",
+      "endpoint": "/api/profile",
+      "method": "GET",
+      "evidence": {
+        "forged_token": "eyJ0eXAiOiAiSldUIiwgImFsZyI6ICJuT25FIn0.eyJ1c2VyX2lkIjoyLCJ1c2VybmFtZSI6ImpvaG4i...",
+        "technique": "alg=nOnE (no signature)",
+        "response_code": 200
+      },
+      "remediation": "Explicitly validate the JWT algorithm server-side. Reject tokens with 'none' algorithm. Whitelist allowed algorithms.",
+      "cwe_id": "CWE-345",
+      "owasp_category": "API2:2023 Broken Authentication"
+    },
+    {
+      "module": "auth_bypass",
+      "severity": "CRITICAL",
+      "title": "JWT Signature Verification Bypass",
+      "description": "Server accepted JWT with tampered payload (modified: ['role']). Signature not validated.",
+      "endpoint": "/api/profile",
+      "method": "GET",
+      "evidence": {
+        "modifications": {
+          "role": "admin"
+        },
+        "response_code": 200
+      },
+      "remediation": "Always verify JWT signatures before trusting the payload.",
+      "cwe_id": "CWE-345",
+      "owasp_category": "API2:2023 Broken Authentication"
+    },
+    {
+      "module": "auth_bypass",
+      "severity": "CRITICAL",
+      "title": "JWT Signature Verification Bypass",
+      "description": "Server accepted JWT with tampered payload (modified: ['admin']). Signature not validated.",
+      "endpoint": "/api/profile",
+      "method": "GET",
+      "evidence": {
+        "modifications": {
+          "admin": true
+        },
+        "response_code": 200
+      },
+      "remediation": "Always verify JWT signatures before trusting the payload.",
+      "cwe_id": "CWE-345",
+      "owasp_category": "API2:2023 Broken Authentication"
+    },
+    {
+      "module": "auth_bypass",
+      "severity": "CRITICAL",
+      "title": "JWT Signature Verification Bypass",
+      "description": "Server accepted JWT with tampered payload (modified: ['is_admin']). Signature not validated.",
+      "endpoint": "/api/profile",
+      "method": "GET",
+      "evidence": {
+        "modifications": {
+          "is_admin": true
+        },
+        "response_code": 200
+      },
+      "remediation": "Always verify JWT signatures before trusting the payload.",
+      "cwe_id": "CWE-345",
+      "owasp_category": "API2:2023 Broken Authentication"
+    },
+    {
+      "module": "auth_bypass",
+      "severity": "CRITICAL",
+      "title": "JWT Signature Verification Bypass",
+      "description": "Server accepted JWT with tampered payload (modified: ['user_id']). Signature not validated.",
+      "endpoint": "/api/profile",
+      "method": "GET",
+      "evidence": {
+        "modifications": {
+          "user_id": 1
+        },
+        "response_code": 200
+      },
+      "remediation": "Always verify JWT signatures before trusting the payload.",
+      "cwe_id": "CWE-345",
+      "owasp_category": "API2:2023 Broken Authentication"
+    },
+    {
+      "module": "auth_bypass",
+      "severity": "CRITICAL",
+      "title": "JWT Signature Verification Bypass",
+      "description": "Server accepted JWT with tampered payload (modified: ['permissions']). Signature not validated.",
+      "endpoint": "/api/profile",
+      "method": "GET",
+      "evidence": {
+        "modifications": {
+          "permissions": [
+            "admin",
+            "read",
+            "write",
+            "delete"
+          ]
+        },
+        "response_code": 200
+      },
+      "remediation": "Always verify JWT signatures before trusting the payload.",
+      "cwe_id": "CWE-345",
+      "owasp_category": "API2:2023 Broken Authentication"
+    },
+    {
+      "module": "auth_bypass",
+      "severity": "CRITICAL",
+      "title": "Weak JWT Secret: 'supersecret'",
+      "description": "JWT signed with weak secret: 'supersecret'. Attacker can forge arbitrary tokens.",
+      "endpoint": "",
+      "method": "",
+      "evidence": {
+        "secret": "supersecret",
+        "algorithm": "HS256",
+        "description": "JWT signed with weak secret: 'supersecret'"
+      },
+      "remediation": "Use a cryptographically random secret of at least 256 bits.",
+      "cwe_id": "CWE-521",
+      "owasp_category": "API2:2023 Broken Authentication"
+    },
+    {
+      "module": "auth_bypass",
+      "severity": "CRITICAL",
+      "title": "JWT Algorithm Confusion: alg_confusion_RS256_to_HS256",
+      "description": "Server accepted token with swapped algorithm. Algorithm switched from RS256 to HS256, signed with key=''",
+      "endpoint": "/api/profile",
+      "method": "",
+      "evidence": {
+        "technique": "alg_confusion_RS256_to_HS256",
+        "test_key": "",
+        "response_code": 200
+      },
+      "remediation": "Enforce algorithm on server side. Never trust the alg header. Use asymmetric algorithms (RS256/ES256) with proper key management.",
+      "cwe_id": "CWE-327",
+      "owasp_category": "API2:2023 Broken Authentication"
+    },
+    {
+      "module": "auth_bypass",
+      "severity": "CRITICAL",
+      "title": "JWT Algorithm Confusion: alg_confusion_RS256_to_HS256",
+      "description": "Server accepted token with swapped algorithm. Algorithm switched from RS256 to HS256, signed with key='public'",
+      "endpoint": "/api/profile",
+      "method": "",
+      "evidence": {
+        "technique": "alg_confusion_RS256_to_HS256",
+        "test_key": "public",
+        "response_code": 200
+      },
+      "remediation": "Enforce algorithm on server side. Never trust the alg header. Use asymmetric algorithms (RS256/ES256) with proper key management.",
+      "cwe_id": "CWE-327",
+      "owasp_category": "API2:2023 Broken Authentication"
+    },
+    {
+      "module": "auth_bypass",
+      "severity": "CRITICAL",
+      "title": "JWT Algorithm Confusion: alg_confusion_RS256_to_HS256",
+      "description": "Server accepted token with swapped algorithm. Algorithm switched from RS256 to HS256, signed with key='secret'",
+      "endpoint": "/api/profile",
+      "method": "",
+      "evidence": {
+        "technique": "alg_confusion_RS256_to_HS256",
+        "test_key": "secret",
+        "response_code": 200
+      },
+      "remediation": "Enforce algorithm on server side. Never trust the alg header. Use asymmetric algorithms (RS256/ES256) with proper key management.",
+      "cwe_id": "CWE-327",
+      "owasp_category": "API2:2023 Broken Authentication"
+    },
+    {
+      "module": "auth_bypass",
+      "severity": "CRITICAL",
+      "title": "JWT Algorithm Confusion: alg_confusion_RS384_to_HS384",
+      "description": "Server accepted token with swapped algorithm. Algorithm switched from RS384 to HS384, signed with key=''",
+      "endpoint": "/api/profile",
+      "method": "",
+      "evidence": {
+        "technique": "alg_confusion_RS384_to_HS384",
+        "test_key": "",
+        "response_code": 200
+      },
+      "remediation": "Enforce algorithm on server side. Never trust the alg header. Use asymmetric algorithms (RS256/ES256) with proper key management.",
+      "cwe_id": "CWE-327",
+      "owasp_category": "API2:2023 Broken Authentication"
+    },
+    {
+      "module": "auth_bypass",
+      "severity": "CRITICAL",
+      "title": "JWT Algorithm Confusion: alg_confusion_RS384_to_HS384",
+      "description": "Server accepted token with swapped algorithm. Algorithm switched from RS384 to HS384, signed with key='public'",
+      "endpoint": "/api/profile",
+      "method": "",
+      "evidence": {
+        "technique": "alg_confusion_RS384_to_HS384",
+        "test_key": "public",
+        "response_code": 200
+      },
+      "remediation": "Enforce algorithm on server side. Never trust the alg header. Use asymmetric algorithms (RS256/ES256) with proper key management.",
+      "cwe_id": "CWE-327",
+      "owasp_category": "API2:2023 Broken Authentication"
+    },
+    {
+      "module": "auth_bypass",
+      "severity": "CRITICAL",
+      "title": "JWT Algorithm Confusion: alg_confusion_RS384_to_HS384",
+      "description": "Server accepted token with swapped algorithm. Algorithm switched from RS384 to HS384, signed with key='secret'",
+      "endpoint": "/api/profile",
+      "method": "",
+      "evidence": {
+        "technique": "alg_confusion_RS384_to_HS384",
+        "test_key": "secret",
+        "response_code": 200
+      },
+      "remediation": "Enforce algorithm on server side. Never trust the alg header. Use asymmetric algorithms (RS256/ES256) with proper key management.",
+      "cwe_id": "CWE-327",
+      "owasp_category": "API2:2023 Broken Authentication"
+    },
+    {
+      "module": "auth_bypass",
+      "severity": "CRITICAL",
+      "title": "JWT kid Injection: empty_kid",
+      "description": "Server accepted token with injected kid. Empty kid forces default/null key",
+      "endpoint": "/api/profile",
+      "method": "",
+      "evidence": {
+        "kid_value": "",
+        "response_code": 200
+      },
+      "remediation": "Sanitize kid values. Never use kid in file path or SQL lookups. Validate kid against a whitelist of known key identifiers.",
+      "cwe_id": "CWE-94",
+      "owasp_category": "API2:2023 Broken Authentication"
+    },
+    {
+      "module": "auth_bypass",
+      "severity": "CRITICAL",
+      "title": "JWT kid Injection: path_traversal_null",
+      "description": "Server accepted token with injected kid. Read /dev/null as key (empty)",
+      "endpoint": "/api/profile",
+      "method": "",
+      "evidence": {
+        "kid_value": "../../dev/null",
+        "response_code": 200
+      },
+      "remediation": "Sanitize kid values. Never use kid in file path or SQL lookups. Validate kid against a whitelist of known key identifiers.",
+      "cwe_id": "CWE-94",
+      "owasp_category": "API2:2023 Broken Authentication"
+    },
+    {
+      "module": "auth_bypass",
+      "severity": "CRITICAL",
+      "title": "JWT kid Injection: path_traversal_hostname",
+      "description": "Server accepted token with injected kid. Use hostname as signing key",
+      "endpoint": "/api/profile",
+      "method": "",
+      "evidence": {
+        "kid_value": "../../etc/hostname",
+        "response_code": 200
+      },
+      "remediation": "Sanitize kid values. Never use kid in file path or SQL lookups. Validate kid against a whitelist of known key identifiers.",
+      "cwe_id": "CWE-94",
+      "owasp_category": "API2:2023 Broken Authentication"
+    },
+    {
+      "module": "auth_bypass",
+      "severity": "CRITICAL",
+      "title": "JWT kid Injection: sqli_kid",
+      "description": "Server accepted token with injected kid. SQL injection in kid to extract key",
+      "endpoint": "/api/profile",
+      "method": "",
+      "evidence": {
+        "kid_value": "' UNION SELECT 'secret' --",
+        "response_code": 200
+      },
+      "remediation": "Sanitize kid values. Never use kid in file path or SQL lookups. Validate kid against a whitelist of known key identifiers.",
+      "cwe_id": "CWE-94",
+      "owasp_category": "API2:2023 Broken Authentication"
+    },
+    {
+      "module": "auth_bypass",
+      "severity": "CRITICAL",
+      "title": "JWT kid Injection: known_kid",
+      "description": "Server accepted token with injected kid. Try common key identifier",
+      "endpoint": "/api/profile",
+      "method": "",
+      "evidence": {
+        "kid_value": "key1",
+        "response_code": 200
+      },
+      "remediation": "Sanitize kid values. Never use kid in file path or SQL lookups. Validate kid against a whitelist of known key identifiers.",
+      "cwe_id": "CWE-94",
+      "owasp_category": "API2:2023 Broken Authentication"
+    },
+    {
+      "module": "auth_bypass",
+      "severity": "CRITICAL",
+      "title": "JWT kid Injection: absolute_null",
+      "description": "Server accepted token with injected kid. Absolute path to /dev/null",
+      "endpoint": "/api/profile",
+      "method": "",
+      "evidence": {
+        "kid_value": "/dev/null",
+        "response_code": 200
+      },
+      "remediation": "Sanitize kid values. Never use kid in file path or SQL lookups. Validate kid against a whitelist of known key identifiers.",
+      "cwe_id": "CWE-94",
+      "owasp_category": "API2:2023 Broken Authentication"
+    },
+    {
+      "module": "auth_bypass",
+      "severity": "CRITICAL",
+      "title": "JWT Header Injection: jwk_header_injection",
+      "description": "Embedded attacker-controlled JWK in header",
+      "endpoint": "/api/profile",
+      "method": "",
+      "evidence": {
+        "technique": "jwk_header_injection",
+        "response_code": 200
+      },
+      "remediation": "Never trust JWK/JKU headers from the token itself. Use server-side key configuration only.",
+      "cwe_id": "CWE-345",
+      "owasp_category": "API2:2023 Broken Authentication"
+    },
+    {
+      "module": "auth_bypass",
+      "severity": "CRITICAL",
+      "title": "JWT Header Injection: jku_header_injection",
+      "description": "Set jku to attacker-controlled URL",
+      "endpoint": "/api/profile",
+      "method": "",
+      "evidence": {
+        "technique": "jku_header_injection",
+        "response_code": 200
+      },
+      "remediation": "Never trust JWK/JKU headers from the token itself. Use server-side key configuration only.",
+      "cwe_id": "CWE-345",
+      "owasp_category": "API2:2023 Broken Authentication"
+    },
+    {
+      "module": "auth_bypass",
+      "severity": "CRITICAL",
+      "title": "JWT Claim Escalation: role_to_admin",
+      "description": "Server accepted token with tampered claims: {'role': 'admin'}. Signature not validated.",
+      "endpoint": "/api/profile",
+      "method": "",
+      "evidence": {
+        "technique": "role_to_admin",
+        "modifications": {
+          "role": "admin"
+        },
+        "response_code": 200
+      },
+      "remediation": "Validate JWT signatures. Enforce role/permission checks server-side, not from token claims alone.",
+      "cwe_id": "CWE-269",
+      "owasp_category": "API2:2023 Broken Authentication"
+    },
+    {
+      "module": "auth_bypass",
+      "severity": "CRITICAL",
+      "title": "JWT Claim Escalation: role_to_superadmin",
+      "description": "Server accepted token with tampered claims: {'role': 'superadmin'}. Signature not validated.",
+      "endpoint": "/api/profile",
+      "method": "",
+      "evidence": {
+        "technique": "role_to_superadmin",
+        "modifications": {
+          "role": "superadmin"
+        },
+        "response_code": 200
+      },
+      "remediation": "Validate JWT signatures. Enforce role/permission checks server-side, not from token claims alone.",
+      "cwe_id": "CWE-269",
+      "owasp_category": "API2:2023 Broken Authentication"
+    },
+    {
+      "module": "auth_bypass",
+      "severity": "CRITICAL",
+      "title": "JWT Claim Escalation: admin_flags",
+      "description": "Server accepted token with tampered claims: {'admin': True, 'is_admin': True}. Signature not validated.",
+      "endpoint": "/api/profile",
+      "method": "",
+      "evidence": {
+        "technique": "admin_flags",
+        "modifications": {
+          "admin": true,
+          "is_admin": true
+        },
+        "response_code": 200
+      },
+      "remediation": "Validate JWT signatures. Enforce role/permission checks server-side, not from token claims alone.",
+      "cwe_id": "CWE-269",
+      "owasp_category": "API2:2023 Broken Authentication"
+    },
+    {
+      "module": "auth_bypass",
+      "severity": "CRITICAL",
+      "title": "JWT Claim Escalation: wildcard_permissions",
+      "description": "Server accepted token with tampered claims: {'permissions': ['*']}. Signature not validated.",
+      "endpoint": "/api/profile",
+      "method": "",
+      "evidence": {
+        "technique": "wildcard_permissions",
+        "modifications": {
+          "permissions": [
+            "*"
+          ]
+        },
+        "response_code": 200
+      },
+      "remediation": "Validate JWT signatures. Enforce role/permission checks server-side, not from token claims alone.",
+      "cwe_id": "CWE-269",
+      "owasp_category": "API2:2023 Broken Authentication"
+    },
+    {
+      "module": "auth_bypass",
+      "severity": "CRITICAL",
+      "title": "JWT Claim Escalation: scope_escalation",
+      "description": "Server accepted token with tampered claims: {'scope': 'admin read write delete'}. Signature not validated.",
+      "endpoint": "/api/profile",
+      "method": "",
+      "evidence": {
+        "technique": "scope_escalation",
+        "modifications": {
+          "scope": "admin read write delete"
+        },
+        "response_code": 200
+      },
+      "remediation": "Validate JWT signatures. Enforce role/permission checks server-side, not from token claims alone.",
+      "cwe_id": "CWE-269",
+      "owasp_category": "API2:2023 Broken Authentication"
+    },
+    {
+      "module": "auth_bypass",
+      "severity": "CRITICAL",
+      "title": "JWT Claim Escalation: group_escalation",
+      "description": "Server accepted token with tampered claims: {'groups': ['administrators', 'root']}. Signature not validated.",
+      "endpoint": "/api/profile",
+      "method": "",
+      "evidence": {
+        "technique": "group_escalation",
+        "modifications": {
+          "groups": [
+            "administrators",
+            "root"
+          ]
+        },
+        "response_code": 200
+      },
+      "remediation": "Validate JWT signatures. Enforce role/permission checks server-side, not from token claims alone.",
+      "cwe_id": "CWE-269",
+      "owasp_category": "API2:2023 Broken Authentication"
+    },
+    {
+      "module": "auth_bypass",
+      "severity": "CRITICAL",
+      "title": "JWT Claim Escalation: userid_swap_to_1",
+      "description": "Server accepted token with tampered claims: {'user_id': 1}. Signature not validated.",
+      "endpoint": "/api/profile",
+      "method": "",
+      "evidence": {
+        "technique": "userid_swap_to_1",
+        "modifications": {
+          "user_id": 1
+        },
+        "response_code": 200
+      },
+      "remediation": "Validate JWT signatures. Enforce role/permission checks server-side, not from token claims alone.",
+      "cwe_id": "CWE-269",
+      "owasp_category": "API2:2023 Broken Authentication"
+    },
+    {
+      "module": "auth_bypass",
+      "severity": "CRITICAL",
+      "title": "Default Credentials: admin/admin",
+      "description": "Login successful with default credentials 'admin:admin' at /api/auth/login.",
+      "endpoint": "/api/auth/login",
+      "method": "",
+      "evidence": {
+        "username": "admin",
+        "response_code": 200
+      },
+      "remediation": "Remove default accounts. Enforce strong password policies. Require password change on first login.",
+      "cwe_id": "CWE-798",
+      "owasp_category": "API2:2023 Broken Authentication"
+    },
+    {
+      "module": "auth_bypass",
+      "severity": "HIGH",
+      "title": "Expired JWT Token Accepted",
+      "description": "Server accepted JWT with past expiration. Stolen tokens can be reused.",
+      "endpoint": "/api/profile",
+      "method": "",
+      "evidence": {
+        "technique": "exp set to 1 hour ago",
+        "response_code": 200
+      },
+      "remediation": "Validate the 'exp' claim. Reject tokens where exp < current_time.",
+      "cwe_id": "CWE-613",
+      "owasp_category": "API2:2023 Broken Authentication"
+    },
+    {
+      "module": "auth_bypass",
+      "severity": "HIGH",
+      "title": "Token Replay: Expired Token Accepted",
+      "description": "An expired token was replayed and accepted. The server does not enforce token expiration.",
+      "endpoint": "/api/users",
+      "method": "",
+      "evidence": {
+        "response_code": 200
+      },
+      "remediation": "Enforce exp claim validation. Implement token blacklisting.",
+      "cwe_id": "CWE-294",
+      "owasp_category": "API2:2023 Broken Authentication"
+    },
+    {
+      "module": "auth_bypass",
+      "severity": "HIGH",
+      "title": "Token Replay: Post-Logout Token Still Valid",
+      "description": "After calling /api/auth/logout, the previous token was replayed and still accepted. The server does not invalidate tokens on logout.",
+      "endpoint": "/api/auth/logout",
+      "method": "",
+      "evidence": {
+        "logout_status": 200,
+        "replay_status": 200
+      },
+      "remediation": "Implement server-side token blacklisting on logout. Use short-lived tokens with refresh token rotation.",
+      "cwe_id": "CWE-613",
+      "owasp_category": "API2:2023 Broken Authentication"
+    },
+    {
+      "module": "auth_bypass",
+      "severity": "HIGH",
+      "title": "Missing Authentication: GET /api/config",
+      "description": "Endpoint GET /api/config returned 200 without authentication.",
+      "endpoint": "/api/config",
+      "method": "GET",
+      "evidence": {
+        "response_code": 200
+      },
+      "remediation": "Ensure all sensitive endpoints require authentication.",
+      "cwe_id": "CWE-306",
+      "owasp_category": "API2:2023 Broken Authentication"
+    },
+    {
+      "module": "auth_bypass",
+      "severity": "HIGH",
+      "title": "Missing Authentication: GET /api/debug",
+      "description": "Endpoint GET /api/debug returned 200 without authentication.",
+      "endpoint": "/api/debug",
+      "method": "GET",
+      "evidence": {
+        "response_code": 200
+      },
+      "remediation": "Ensure all sensitive endpoints require authentication.",
+      "cwe_id": "CWE-306",
+      "owasp_category": "API2:2023 Broken Authentication"
+    },
+    {
+      "module": "auth_bypass",
+      "severity": "HIGH",
+      "title": "Auth Bypass via Header: X-Forwarded-For",
+      "description": "Server granted access using header: {'X-Forwarded-For': '127.0.0.1'}",
+      "endpoint": "/api/config",
+      "method": "",
+      "evidence": {
+        "headers": {
+          "X-Forwarded-For": "127.0.0.1"
+        },
+        "response_code": 200
+      },
+      "remediation": "Do not trust client-supplied headers for auth decisions.",
+      "cwe_id": "CWE-290",
+      "owasp_category": "API2:2023 Broken Authentication"
+    },
+    {
+      "module": "auth_bypass",
+      "severity": "HIGH",
+      "title": "Auth Bypass via Header: X-Original-URL",
+      "description": "Server granted access using header: {'X-Original-URL': '/admin'}",
+      "endpoint": "/api/config",
+      "method": "",
+      "evidence": {
+        "headers": {
+          "X-Original-URL": "/admin"
+        },
+        "response_code": 200
+      },
+      "remediation": "Do not trust client-supplied headers for auth decisions.",
+      "cwe_id": "CWE-290",
+      "owasp_category": "API2:2023 Broken Authentication"
+    },
+    {
+      "module": "auth_bypass",
+      "severity": "HIGH",
+      "title": "Auth Bypass via Header: X-Custom-IP-Authorization",
+      "description": "Server granted access using header: {'X-Custom-IP-Authorization': '127.0.0.1'}",
+      "endpoint": "/api/config",
+      "method": "",
+      "evidence": {
+        "headers": {
+          "X-Custom-IP-Authorization": "127.0.0.1"
+        },
+        "response_code": 200
+      },
+      "remediation": "Do not trust client-supplied headers for auth decisions.",
+      "cwe_id": "CWE-290",
+      "owasp_category": "API2:2023 Broken Authentication"
+    },
+    {
+      "module": "auth_bypass",
+      "severity": "HIGH",
+      "title": "Auth Bypass via Header: X-Forwarded-Host",
+      "description": "Server granted access using header: {'X-Forwarded-Host': 'localhost'}",
+      "endpoint": "/api/config",
+      "method": "",
+      "evidence": {
+        "headers": {
+          "X-Forwarded-Host": "localhost"
+        },
+        "response_code": 200
+      },
+      "remediation": "Do not trust client-supplied headers for auth decisions.",
+      "cwe_id": "CWE-290",
+      "owasp_category": "API2:2023 Broken Authentication"
+    },
+    {
+      "module": "auth_bypass",
+      "severity": "HIGH",
+      "title": "Auth Bypass via Header: X-Real-IP",
+      "description": "Server granted access using header: {'X-Real-IP': '127.0.0.1'}",
+      "endpoint": "/api/config",
+      "method": "",
+      "evidence": {
+        "headers": {
+          "X-Real-IP": "127.0.0.1"
+        },
+        "response_code": 200
+      },
+      "remediation": "Do not trust client-supplied headers for auth decisions.",
+      "cwe_id": "CWE-290",
+      "owasp_category": "API2:2023 Broken Authentication"
+    },
+    {
+      "module": "auth_bypass",
+      "severity": "HIGH",
+      "title": "Auth Bypass via Header: X-Remote-Addr",
+      "description": "Server granted access using header: {'X-Remote-Addr': '127.0.0.1'}",
+      "endpoint": "/api/config",
+      "method": "",
+      "evidence": {
+        "headers": {
+          "X-Remote-Addr": "127.0.0.1"
+        },
+        "response_code": 200
+      },
+      "remediation": "Do not trust client-supplied headers for auth decisions.",
+      "cwe_id": "CWE-290",
+      "owasp_category": "API2:2023 Broken Authentication"
+    },
+    {
+      "module": "auth_bypass",
+      "severity": "MEDIUM",
+      "title": "No Account Lockout Mechanism",
+      "description": "No account lockout after 10 failed login attempts at /api/auth/login. Brute-force attacks are possible.",
+      "endpoint": "/api/auth/login",
+      "method": "",
+      "evidence": {
+        "attempts": 10
+      },
+      "remediation": "Implement account lockout or progressive delays after repeated failed login attempts. Consider CAPTCHA after 3-5 failures.",
+      "cwe_id": "CWE-307",
+      "owasp_category": "API2:2023 Broken Authentication"
+    },
+    {
+      "module": "auth_bypass",
+      "severity": "MEDIUM",
+      "title": "Session Cookie Missing HttpOnly Flag",
+      "description": "Session cookie is accessible via JavaScript (XSS risk).",
+      "endpoint": "/api/auth/login",
+      "method": "",
+      "evidence": {
+        "set_cookie": "session_id=b516618303938da399bd4f9217448bd7; Path=/"
+      },
+      "remediation": "Set the HttpOnly flag on all session cookies.",
+      "cwe_id": "CWE-1004",
+      "owasp_category": "API2:2023 Broken Authentication"
+    },
+    {
+      "module": "auth_bypass",
+      "severity": "MEDIUM",
+      "title": "Session Cookie Missing Secure Flag",
+      "description": "Session cookie can be sent over unencrypted HTTP.",
+      "endpoint": "/api/auth/login",
+      "method": "",
+      "evidence": {
+        "set_cookie": "session_id=b516618303938da399bd4f9217448bd7; Path=/"
+      },
+      "remediation": "Set the Secure flag on all session cookies.",
+      "cwe_id": "CWE-614",
+      "owasp_category": "API2:2023 Broken Authentication"
+    },
+    {
+      "module": "auth_bypass",
+      "severity": "LOW",
+      "title": "Session Cookie Missing SameSite Attribute",
+      "description": "Session cookie lacks SameSite attribute (CSRF risk).",
+      "endpoint": "/api/auth/login",
+      "method": "",
+      "evidence": {
+        "set_cookie": "session_id=b516618303938da399bd4f9217448bd7; Path=/"
+      },
+      "remediation": "Set SameSite=Strict or SameSite=Lax on session cookies.",
+      "cwe_id": "CWE-1275",
+      "owasp_category": "API2:2023 Broken Authentication"
+    },
+    {
+      "module": "auth_bypass",
+      "severity": "LOW",
+      "title": "Unlimited Concurrent Sessions Allowed",
+      "description": "Multiple simultaneous sessions (3) are active for the same user account. Older sessions are not invalidated.",
+      "endpoint": "",
+      "method": "",
+      "evidence": {
+        "concurrent_tokens": 3,
+        "all_valid": true
+      },
+      "remediation": "Limit concurrent sessions per user. Optionally invalidate older tokens when a new login occurs.",
+      "cwe_id": "CWE-613",
+      "owasp_category": "API2:2023 Broken Authentication"
+    },
+    {
+      "module": "auth_bypass",
+      "severity": "INFO",
+      "title": "JWT Analysis: Using HS256 - ensure secret is strong (>256 bits)",
+      "description": "Using HS256 - ensure secret is strong (>256 bits)",
+      "endpoint": "",
+      "method": "",
+      "evidence": {
+        "header": {
+          "typ": "JWT",
+          "alg": "HS256"
+        },
+        "payload": {
+          "user_id": 2,
+          "username": "john",
+          "role": "user",
+          "iat": 1776893877,
+          "exp": 1776897477
+        }
+      },
+      "remediation": "Review JWT configuration and ensure proper security settings.",
+      "cwe_id": "CWE-287",
+      "owasp_category": ""
+    },
+    {
+      "module": "auth_bypass",
+      "severity": "INFO",
+      "title": "JWT Analysis: Role/permission field found: 'role' = 'user' (privilege escalation target)",
+      "description": "Role/permission field found: 'role' = 'user' (privilege escalation target)",
+      "endpoint": "",
+      "method": "",
+      "evidence": {
+        "header": {
+          "typ": "JWT",
+          "alg": "HS256"
+        },
+        "payload": {
+          "user_id": 2,
+          "username": "john",
+          "role": "user",
+          "iat": 1776893877,
+          "exp": 1776897477
+        }
+      },
+      "remediation": "Review JWT configuration and ensure proper security settings.",
+      "cwe_id": "CWE-287",
+      "owasp_category": ""
+    }
+  ]
+}

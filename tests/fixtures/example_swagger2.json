@@ -1,0 +1,140 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "Legacy Petstore API",
+    "version": "1.0.0",
+    "description": "Swagger 2.0 test spec for backward compatibility testing"
+  },
+  "host": "petstore.example.com",
+  "basePath": "/api/v1",
+  "schemes": ["https"],
+  "consumes": ["application/json"],
+  "produces": ["application/json"],
+  "securityDefinitions": {
+    "Bearer": {
+      "type": "apiKey",
+      "name": "Authorization",
+      "in": "header"
+    }
+  },
+  "tags": [
+    {"name": "pets", "description": "Pet operations"},
+    {"name": "store", "description": "Store management"}
+  ],
+  "paths": {
+    "/pets": {
+      "get": {
+        "operationId": "listPets",
+        "tags": ["pets"],
+        "security": [{"Bearer": []}],
+        "summary": "List all pets",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "default": 20,
+            "maximum": 100
+          },
+          {
+            "name": "species",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "enum": ["dog", "cat", "bird", "fish"]
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Pet list",
+            "schema": {
+              "type": "array",
+              "items": {"$ref": "#/definitions/Pet"}
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "createPet",
+        "tags": ["pets"],
+        "security": [{"Bearer": []}],
+        "summary": "Add a new pet",
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {"$ref": "#/definitions/NewPet"}
+          }
+        ],
+        "responses": {
+          "201": {"description": "Pet created"}
+        }
+      }
+    },
+    "/pets/{pet_id}": {
+      "get": {
+        "operationId": "getPet",
+        "tags": ["pets"],
+        "security": [{"Bearer": []}],
+        "parameters": [
+          {
+            "name": "pet_id",
+            "in": "path",
+            "required": true,
+            "type": "integer"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Pet details",
+            "schema": {"$ref": "#/definitions/Pet"}
+          },
+          "404": {"description": "Not found"}
+        }
+      },
+      "delete": {
+        "operationId": "deletePet",
+        "tags": ["pets"],
+        "security": [{"Bearer": []}],
+        "parameters": [
+          {"name": "pet_id", "in": "path", "required": true, "type": "integer"}
+        ],
+        "responses": {
+          "204": {"description": "Pet deleted"}
+        }
+      }
+    },
+    "/store/inventory": {
+      "get": {
+        "operationId": "getInventory",
+        "tags": ["store"],
+        "security": [{"Bearer": []}],
+        "responses": {
+          "200": {"description": "Inventory data"}
+        }
+      }
+    }
+  },
+  "definitions": {
+    "Pet": {
+      "type": "object",
+      "properties": {
+        "id": {"type": "integer", "example": 1},
+        "name": {"type": "string", "example": "Rex"},
+        "species": {"type": "string", "enum": ["dog", "cat", "bird", "fish"]},
+        "owner_id": {"type": "integer"}
+      }
+    },
+    "NewPet": {
+      "type": "object",
+      "required": ["name", "species"],
+      "properties": {
+        "name": {"type": "string", "example": "Buddy"},
+        "species": {"type": "string", "enum": ["dog", "cat", "bird", "fish"]},
+        "age": {"type": "integer", "minimum": 0}
+      }
+    }
+  }
+}

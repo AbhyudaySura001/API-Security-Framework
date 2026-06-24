@@ -1,0 +1,237 @@
+# ============================================================
+# vAPI — OWASP API Security Top 10 Exercise Platform
+# ============================================================
+# Target: vAPI — each endpoint maps to one OWASP API Top 10 category.
+#
+# Setup:  docker compose up -d
+#         from https://github.com/roottusk/vapi
+#         Default: http://localhost:80  (or http://localhost:5000 depending on version)
+#
+# Architecture:
+#   /vapi/api1  → API1:2023 Broken Object Level Authorization (BOLA)
+#   /vapi/api2  → API2:2023 Broken Authentication
+#   /vapi/api3  → API3:2023 Broken Object Property Level Authorization
+#   /vapi/api4  → API4:2023 Unrestricted Resource Consumption
+#   /vapi/api5  → API5:2023 Broken Function Level Authorization (BFLA)
+#   /vapi/api6  → API6:2023 Unrestricted Access to Sensitive Business Flows
+#   /vapi/api7  → API7:2023 Server Side Request Forgery (SSRF)
+#   /vapi/api8  → API8:2023 Security Misconfiguration
+#   /vapi/api9  → API9:2023 Improper Inventory Management
+#   /vapi/api10 → API10:2023 Unsafe Consumption of APIs
+# ============================================================
+
+target:
+  base_url: "http://localhost"
+  spec_file: ""
+  auth:
+    type: "bearer"
+    token: ""                          # Filled at runtime by run_vapi_scan.py
+    username: ""
+    password: ""
+    login_endpoint: "/vapi/api2/user/login"
+    token_field: "token"
+
+# -------------------------------------------------------
+# Endpoints mapped to OWASP API Top 10 categories
+# -------------------------------------------------------
+endpoints:
+  # ---- API1: BOLA ----
+  - method: GET
+    path: /vapi/api1/user/{id}
+    description: "API1 — BOLA: Access other users by ID enumeration"
+    owasp: "API1:2023"
+
+  - method: POST
+    path: /vapi/api1/user
+    description: "API1 — Create user for BOLA testing"
+    params: { username: "testuser", password: "testpass123" }
+    owasp: "API1:2023"
+
+  # ---- API2: Broken Authentication ----
+  - method: POST
+    path: /vapi/api2/user/login
+    description: "API2 — Login with weak auth / credential stuffing"
+    params: { email: "test@vapi.com", password: "testpass" }
+    owasp: "API2:2023"
+
+  - method: GET
+    path: /vapi/api2/user/details
+    description: "API2 — User details with broken auth token"
+    auth_required: true
+    owasp: "API2:2023"
+
+  # ---- API3: Broken Object Property Level Authorization ----
+  - method: GET
+    path: /vapi/api3/user/{id}
+    description: "API3 — Excessive data exposure via object properties"
+    auth_required: true
+    owasp: "API3:2023"
+
+  - method: PUT
+    path: /vapi/api3/user/{id}
+    description: "API3 — Mass assignment: modify restricted properties"
+    auth_required: true
+    params: { name: "hacked", is_admin: true }
+    owasp: "API3:2023"
+
+  # ---- API4: Unrestricted Resource Consumption ----
+  - method: POST
+    path: /vapi/api4/otp/send
+    description: "API4 — Send OTP (no rate limit)"
+    params: { email: "test@vapi.com" }
+    owasp: "API4:2023"
+
+  - method: POST
+    path: /vapi/api4/otp/verify
+    description: "API4 — Verify OTP brute force (no rate limit)"
+    params: { email: "test@vapi.com", otp: "1234" }
+    owasp: "API4:2023"
+
+  # ---- API5: Broken Function Level Authorization (BFLA) ----
+  - method: GET
+    path: /vapi/api5/user
+    description: "API5 — Regular user endpoint"
+    auth_required: true
+    owasp: "API5:2023"
+
+  - method: GET
+    path: /vapi/api5/users
+    description: "API5 — Admin-only endpoint accessible by normal users"
+    auth_required: true
+    owasp: "API5:2023"
+
+  - method: POST
+    path: /vapi/api5/user
+    description: "API5 — Create user with BFLA"
+    params: { username: "bfla_test", password: "pass123", credit: "1000" }
+    owasp: "API5:2023"
+
+  # ---- API6: Unrestricted Access to Sensitive Business Flows ----
+  - method: POST
+    path: /vapi/api6/user
+    description: "API6 — Create user for coupon abuse"
+    params: { username: "coupon_test", password: "test123" }
+    owasp: "API6:2023"
+
+  - method: POST
+    path: /vapi/api6/user/login
+    description: "API6 — Login"
+    params: { username: "coupon_test", password: "test123" }
+    owasp: "API6:2023"
+
+  # ---- API7: Server Side Request Forgery ----
+  - method: GET
+    path: /vapi/api7/user/{id}
+    description: "API7 — User info (SSRF via image_url property)"
+    auth_required: true
+    owasp: "API7:2023"
+
+  - method: PUT
+    path: /vapi/api7/user/{id}
+    description: "API7 — Update profile with SSRF payload in image_url"
+    auth_required: true
+    params: { name: "test", image_url: "http://169.254.169.254/latest/meta-data/" }
+    owasp: "API7:2023"
+
+  # ---- API8: Security Misconfiguration ----
+  - method: GET
+    path: /vapi/api8/user/login
+    description: "API8 — Login page (check for misconfigured CORS, headers)"
+    owasp: "API8:2023"
+
+  - method: POST
+    path: /vapi/api8/user/login
+    description: "API8 — Login with verbose error messages"
+    params: { username: "admin", password: "wrong" }
+    owasp: "API8:2023"
+
+  # ---- API9: Improper Inventory Management ----
+  - method: POST
+    path: /vapi/api9/v1/user/login
+    description: "API9 — v1 login (deprecated, no rate limit)"
+    params: { username: "test", password: "test123" }
+    owasp: "API9:2023"
+
+  - method: POST
+    path: /vapi/api9/v2/user/login
+    description: "API9 — v2 login (current, has rate limit)"
+    params: { username: "test", password: "test123" }
+    owasp: "API9:2023"
+
+  # ---- API10: Unsafe Consumption of APIs ----
+  - method: GET
+    path: /vapi/api10/user
+    description: "API10 — Fetch data from external API without validation"
+    auth_required: true
+    owasp: "API10:2023"
+
+  - method: POST
+    path: /vapi/api10/user
+    description: "API10 — Create user with unsafe external API integration"
+    params: { username: "api10_test", password: "test123" }
+    owasp: "API10:2023"
+
+# -------------------------------------------------------
+# Module-specific tuning for vAPI
+# -------------------------------------------------------
+modules:
+  auth_bypass:
+    enabled: true
+    jwt_algorithms: ["none", "HS256"]
+    test_expired: true
+    test_tampered: true
+    test_none_algorithm: true
+    test_weak_secrets:
+      - "secret"
+      - "vapi"
+      - "password"
+      - "123456"
+
+  bola_idor:
+    enabled: true
+    id_range: [1, 10]
+    id_field_names: ["id", "user_id"]
+    test_methods: ["GET", "PUT", "DELETE"]
+
+  fuzzer:
+    enabled: true
+    max_payloads_per_param: 15
+    test_sql_injection: true
+    test_xss: true
+    test_command_injection: true
+    test_type_confusion: true
+    test_boundary_values: true
+    timeout_seconds: 10
+
+  rate_limit:
+    enabled: true
+    requests_count: 50
+    time_window_seconds: 10
+    threshold_percentage: 90
+
+  data_exposure:
+    enabled: true
+    sensitive_patterns:
+      - "password"
+      - "token"
+      - "api_key"
+      - "secret"
+      - "credit"
+      - "otp"
+      - "is_admin"
+    check_verbose_errors: true
+    check_stack_traces: true
+    check_internal_ips: true
+
+reporting:
+  output_dir: "./reports/vapi"
+  formats: ["json", "html", "markdown"]
+  include_evidence: true
+  include_request_response: true
+
+general:
+  timeout: 15
+  delay_between_requests: 0.15
+  user_agent: "API-Security-Tester/1.0 (vAPI-Scan)"
+  verify_ssl: false
+  verbose: true

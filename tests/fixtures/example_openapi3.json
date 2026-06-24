@@ -1,0 +1,382 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Example Corp API",
+    "description": "A realistic test API spec with multiple auth schemes, nested refs, and complex parameters.",
+    "version": "2.1.0",
+    "contact": {
+      "email": "security@example-corp.com"
+    }
+  },
+  "servers": [
+    {"url": "https://api.example-corp.com/v2"},
+    {"url": "http://localhost:8080/v2"}
+  ],
+  "tags": [
+    {"name": "auth", "description": "Authentication endpoints"},
+    {"name": "users", "description": "User management"},
+    {"name": "orders", "description": "Order operations"},
+    {"name": "admin", "description": "Administrative endpoints"},
+    {"name": "search", "description": "Search functionality"}
+  ],
+  "paths": {
+    "/auth/login": {
+      "post": {
+        "operationId": "loginUser",
+        "tags": ["auth"],
+        "summary": "Authenticate and receive JWT token",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful authentication",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthResponse"
+                }
+              }
+            }
+          },
+          "401": {"description": "Invalid credentials"}
+        }
+      }
+    },
+    "/auth/refresh": {
+      "post": {
+        "operationId": "refreshToken",
+        "tags": ["auth"],
+        "security": [{"bearerAuth": []}],
+        "summary": "Refresh an expired JWT token",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "refresh_token": {"type": "string"}
+                },
+                "required": ["refresh_token"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {"description": "Token refreshed"}
+        }
+      }
+    },
+    "/users": {
+      "get": {
+        "operationId": "listUsers",
+        "tags": ["users"],
+        "security": [{"bearerAuth": []}],
+        "summary": "List all users (paginated)",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {"type": "integer", "default": 1, "minimum": 1},
+            "example": 1
+          },
+          {
+            "name": "per_page",
+            "in": "query",
+            "required": false,
+            "schema": {"type": "integer", "default": 20, "maximum": 100, "enum": [10, 20, 50, 100]},
+            "example": 20
+          },
+          {
+            "name": "role",
+            "in": "query",
+            "required": false,
+            "schema": {"type": "string", "enum": ["admin", "user", "moderator"]}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "User list",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserListResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "createUser",
+        "tags": ["users"],
+        "security": [{"bearerAuth": []}, {"apiKeyAuth": []}],
+        "summary": "Create a new user",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateUserRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {"description": "User created"},
+          "409": {"description": "Username already exists"}
+        }
+      }
+    },
+    "/users/{user_id}": {
+      "parameters": [
+        {
+          "name": "user_id",
+          "in": "path",
+          "required": true,
+          "schema": {"type": "integer"},
+          "example": 42
+        }
+      ],
+      "get": {
+        "operationId": "getUser",
+        "tags": ["users"],
+        "security": [{"bearerAuth": []}],
+        "summary": "Get user by ID",
+        "responses": {
+          "200": {
+            "description": "User details",
+            "content": {
+              "application/json": {
+                "schema": {"$ref": "#/components/schemas/User"}
+              }
+            }
+          },
+          "404": {"description": "User not found"}
+        }
+      },
+      "put": {
+        "operationId": "updateUser",
+        "tags": ["users"],
+        "security": [{"bearerAuth": []}],
+        "summary": "Update user profile",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {"$ref": "#/components/schemas/UpdateUserRequest"}
+            }
+          }
+        },
+        "responses": {
+          "200": {"description": "User updated"}
+        }
+      },
+      "delete": {
+        "operationId": "deleteUser",
+        "tags": ["users"],
+        "security": [{"bearerAuth": []}],
+        "summary": "Delete a user",
+        "responses": {
+          "204": {"description": "User deleted"},
+          "403": {"description": "Insufficient permissions"}
+        }
+      }
+    },
+    "/users/{user_id}/orders": {
+      "get": {
+        "operationId": "getUserOrders",
+        "tags": ["users", "orders"],
+        "security": [{"bearerAuth": []}],
+        "summary": "List orders for a specific user",
+        "parameters": [
+          {
+            "name": "user_id",
+            "in": "path",
+            "required": true,
+            "schema": {"type": "integer"}
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {"type": "string", "enum": ["pending", "completed", "cancelled"]}
+          }
+        ],
+        "responses": {
+          "200": {"description": "Order list"}
+        }
+      }
+    },
+    "/orders": {
+      "post": {
+        "operationId": "createOrder",
+        "tags": ["orders"],
+        "security": [{"bearerAuth": []}],
+        "summary": "Create a new order",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {"$ref": "#/components/schemas/CreateOrderRequest"}
+            }
+          }
+        },
+        "responses": {
+          "201": {"description": "Order created"}
+        }
+      }
+    },
+    "/orders/{order_id}": {
+      "get": {
+        "operationId": "getOrder",
+        "tags": ["orders"],
+        "security": [{"bearerAuth": []}],
+        "parameters": [
+          {"name": "order_id", "in": "path", "required": true, "schema": {"type": "integer"}}
+        ],
+        "responses": {
+          "200": {"description": "Order details"}
+        }
+      }
+    },
+    "/search": {
+      "get": {
+        "operationId": "globalSearch",
+        "tags": ["search"],
+        "security": [{"bearerAuth": []}],
+        "summary": "Search across resources",
+        "parameters": [
+          {"name": "q", "in": "query", "required": true, "schema": {"type": "string"}, "example": "admin"},
+          {"name": "type", "in": "query", "required": false, "schema": {"type": "string", "enum": ["user", "order"]}},
+          {
+            "name": "X-Request-ID",
+            "in": "header",
+            "required": false,
+            "schema": {"type": "string", "format": "uuid"}
+          }
+        ],
+        "responses": {
+          "200": {"description": "Search results"}
+        }
+      }
+    },
+    "/admin/config": {
+      "get": {
+        "operationId": "getAdminConfig",
+        "tags": ["admin"],
+        "security": [{"bearerAuth": [], "apiKeyAuth": []}],
+        "summary": "Get system configuration (admin only)",
+        "responses": {
+          "200": {"description": "Config data"},
+          "403": {"description": "Admin access required"}
+        }
+      }
+    },
+    "/health": {
+      "get": {
+        "operationId": "healthCheck",
+        "summary": "Public health check endpoint",
+        "responses": {
+          "200": {"description": "Service healthy"}
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      },
+      "apiKeyAuth": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-API-Key"
+      },
+      "basicAuth": {
+        "type": "http",
+        "scheme": "basic"
+      }
+    },
+    "schemas": {
+      "LoginRequest": {
+        "type": "object",
+        "required": ["username", "password"],
+        "properties": {
+          "username": {"type": "string", "example": "john_doe"},
+          "password": {"type": "string", "format": "password", "example": "s3cur3P@ss"}
+        }
+      },
+      "AuthResponse": {
+        "type": "object",
+        "properties": {
+          "token": {"type": "string"},
+          "refresh_token": {"type": "string"},
+          "expires_in": {"type": "integer", "example": 3600}
+        }
+      },
+      "User": {
+        "type": "object",
+        "properties": {
+          "id": {"type": "integer", "example": 42},
+          "username": {"type": "string", "example": "john_doe"},
+          "email": {"type": "string", "format": "email", "example": "john@example.com"},
+          "role": {"type": "string", "enum": ["admin", "user", "moderator"]},
+          "created_at": {"type": "string", "format": "date-time"}
+        }
+      },
+      "CreateUserRequest": {
+        "allOf": [
+          {"$ref": "#/components/schemas/LoginRequest"},
+          {
+            "type": "object",
+            "required": ["email"],
+            "properties": {
+              "email": {"type": "string", "format": "email", "example": "new_user@example.com"},
+              "role": {"type": "string", "enum": ["user", "moderator"], "default": "user"}
+            }
+          }
+        ]
+      },
+      "UpdateUserRequest": {
+        "type": "object",
+        "properties": {
+          "email": {"type": "string", "format": "email"},
+          "role": {"type": "string", "enum": ["user", "moderator"]}
+        }
+      },
+      "UserListResponse": {
+        "type": "object",
+        "properties": {
+          "users": {
+            "type": "array",
+            "items": {"$ref": "#/components/schemas/User"}
+          },
+          "total": {"type": "integer"},
+          "page": {"type": "integer"},
+          "per_page": {"type": "integer"}
+        }
+      },
+      "CreateOrderRequest": {
+        "type": "object",
+        "required": ["product_id", "quantity"],
+        "properties": {
+          "product_id": {"type": "integer", "example": 101},
+          "quantity": {"type": "integer", "minimum": 1, "maximum": 999, "example": 2},
+          "notes": {"type": "string", "maxLength": 500}
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,167 @@
+{
+  "scan_info": {
+    "timestamp": "2026-04-23T06:36:01",
+    "target": "http://127.0.0.1:15565",
+    "week": 3
+  },
+  "findings": [
+    {
+      "module": "bola_idor",
+      "severity": "CRITICAL",
+      "title": "IDOR: Sequential ID Enumeration on /api/users/{id}",
+      "description": "Successfully accessed 5 different resources via sequential ID enumeration on GET /api/users/{id}. 5 unique response bodies detected. CONFIRMED: User-identifying fields differ between responses (fields: ['email', 'id', 'username']), proving cross-user data exposure.",
+      "endpoint": "/api/users/{id}",
+      "evidence": {
+        "accessible_ids": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "unique_bodies": 5,
+        "leak_confirmed": true,
+        "leak_fields": {
+          "email": {
+            "baseline_value": "admin@company.internal",
+            "other_value": "john@example.com"
+          },
+          "id": {
+            "baseline_value": "1",
+            "other_value": "2"
+          },
+          "username": {
+            "baseline_value": "admin",
+            "other_value": "john"
+          }
+        },
+        "response_analysis": "5 responses, 1 unique statuses, 5 unique bodies, 5 outliers"
+      },
+      "cwe": ""
+    },
+    {
+      "module": "bola_idor",
+      "severity": "CRITICAL",
+      "title": "Cross-User IDOR: /api/users/{id}",
+      "description": "Authenticated as user 1, successfully accessed user 2's data on GET /api/users/{id}. Leaked fields: ['email', 'id', 'username'].",
+      "endpoint": "/api/users/{id}",
+      "evidence": {
+        "own_user_id": 1,
+        "other_user_id": 2,
+        "leaked_fields": [
+          "email",
+          "id",
+          "username"
+        ],
+        "leak_evidence": {
+          "email": {
+            "baseline_value": "admin@company.internal",
+            "other_value": "john@example.com"
+          },
+          "id": {
+            "baseline_value": "1",
+            "other_value": "2"
+          },
+          "username": {
+            "baseline_value": "admin",
+            "other_value": "john"
+          }
+        },
+        "similarity_score": 0.7
+      },
+      "cwe": ""
+    },
+    {
+      "module": "bola_idor",
+      "severity": "HIGH",
+      "title": "Method Tampering: PUT on /api/users/2",
+      "description": "Endpoint originally designed for GET also accepts PUT requests (HTTP 200). This may allow unauthorized modifications or deletions.",
+      "endpoint": "/api/users/2",
+      "evidence": {
+        "original_method": "GET",
+        "accepted_method": "PUT",
+        "response_code": 200,
+        "body_length": 39
+      },
+      "cwe": ""
+    },
+    {
+      "module": "bola_idor",
+      "severity": "HIGH",
+      "title": "Method Tampering: DELETE on /api/users/2",
+      "description": "Endpoint originally designed for GET also accepts DELETE requests (HTTP 200). This may allow unauthorized modifications or deletions.",
+      "endpoint": "/api/users/2",
+      "evidence": {
+        "original_method": "GET",
+        "accepted_method": "DELETE",
+        "response_code": 200,
+        "body_length": 29
+      },
+      "cwe": ""
+    },
+    {
+      "module": "bola_idor",
+      "severity": "LOW",
+      "title": "Parameter Pollution: /api/users",
+      "description": "Endpoint accepts duplicate/conflicting parameters ({'user_id': ['1', '2']}). This may enable parameter pollution attacks.",
+      "endpoint": "/api/users",
+      "evidence": {
+        "params": "{'user_id': ['1', '2']}"
+      },
+      "cwe": ""
+    },
+    {
+      "module": "bola_idor",
+      "severity": "LOW",
+      "title": "Parameter Pollution: /api/users",
+      "description": "Endpoint accepts duplicate/conflicting parameters ({'id': '1', 'admin': 'true'}). This may enable parameter pollution attacks.",
+      "endpoint": "/api/users",
+      "evidence": {
+        "params": "{'id': '1', 'admin': 'true'}"
+      },
+      "cwe": ""
+    },
+    {
+      "module": "bola_idor",
+      "severity": "LOW",
+      "title": "Parameter Pollution: /api/users",
+      "description": "Endpoint accepts duplicate/conflicting parameters ({'id': '1', 'role': 'admin'}). This may enable parameter pollution attacks.",
+      "endpoint": "/api/users",
+      "evidence": {
+        "params": "{'id': '1', 'role': 'admin'}"
+      },
+      "cwe": ""
+    },
+    {
+      "module": "fuzzer",
+      "severity": "MEDIUM",
+      "title": "Reflected XSS: /api/users",
+      "description": "XSS payload reflected unencoded. Content-Type: application/json. May be exploitable if rendered.",
+      "endpoint": "/api/users",
+      "evidence": {
+        "payload": "<script>alert('XSS')</script>",
+        "content_type": "application/json",
+        "reflected": true
+      },
+      "cwe": ""
+    },
+    {
+      "module": "fuzzer",
+      "severity": "MEDIUM",
+      "title": "Reflected XSS: /api/search",
+      "description": "XSS payload reflected unencoded. Content-Type: application/json. May be exploitable if rendered.",
+      "endpoint": "/api/search",
+      "evidence": {
+        "payload": "<script>alert('XSS')</script>",
+        "content_type": "application/json",
+        "reflected": true
+      },
+      "cwe": ""
+    }
+  ],
+  "summary": {
+    "total": 9,
+    "bola": 7,
+    "fuzzer": 2
+  }
+}

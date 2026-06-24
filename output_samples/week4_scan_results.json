@@ -1,0 +1,95 @@
+{
+  "week": 4,
+  "tests_passed": 332,
+  "modules": [
+    "rate_limit",
+    "data_exposure"
+  ],
+  "total_findings": 11,
+  "by_severity": {
+    "INFO": 2,
+    "MEDIUM": 3,
+    "LOW": 2,
+    "CRITICAL": 3,
+    "HIGH": 1
+  },
+  "findings": [
+    {
+      "module": "rate_limit",
+      "severity": "INFO",
+      "title": "No Rate Limit Headers: /api/users",
+      "endpoint": "/api/users",
+      "cwe_id": "CWE-770"
+    },
+    {
+      "module": "rate_limit",
+      "severity": "INFO",
+      "title": "No Rate Limit Headers: /api/search",
+      "endpoint": "/api/search",
+      "cwe_id": "CWE-770"
+    },
+    {
+      "module": "rate_limit",
+      "severity": "MEDIUM",
+      "title": "No Account Lockout: /api/auth/login",
+      "endpoint": "/api/auth/login",
+      "cwe_id": "CWE-307"
+    },
+    {
+      "module": "data_exposure",
+      "severity": "LOW",
+      "title": "Server Version Disclosure",
+      "endpoint": "",
+      "cwe_id": "CWE-200"
+    },
+    {
+      "module": "data_exposure",
+      "severity": "CRITICAL",
+      "title": "Exposed Endpoint (secrets/credentials): /api/debug",
+      "endpoint": "/api/debug",
+      "cwe_id": "CWE-215"
+    },
+    {
+      "module": "data_exposure",
+      "severity": "CRITICAL",
+      "title": "Exposed Endpoint (secrets/credentials): /api/config",
+      "endpoint": "/api/config",
+      "cwe_id": "CWE-215"
+    },
+    {
+      "module": "data_exposure",
+      "severity": "MEDIUM",
+      "title": "Exposed Endpoint (internal information): /api/health",
+      "endpoint": "/api/health",
+      "cwe_id": "CWE-215"
+    },
+    {
+      "module": "data_exposure",
+      "severity": "CRITICAL",
+      "title": "Exposed Endpoint (secrets/credentials): /api/openapi.json",
+      "endpoint": "/api/openapi.json",
+      "cwe_id": "CWE-215"
+    },
+    {
+      "module": "data_exposure",
+      "severity": "MEDIUM",
+      "title": "Missing Security Headers (3 critical)",
+      "endpoint": "",
+      "cwe_id": "CWE-693"
+    },
+    {
+      "module": "data_exposure",
+      "severity": "LOW",
+      "title": "Optional Security Headers Missing (5)",
+      "endpoint": "",
+      "cwe_id": "CWE-693"
+    },
+    {
+      "module": "data_exposure",
+      "severity": "HIGH",
+      "title": "CORS Origin Reflection: arbitrary origin",
+      "endpoint": "",
+      "cwe_id": "CWE-346"
+    }
+  ]
+}

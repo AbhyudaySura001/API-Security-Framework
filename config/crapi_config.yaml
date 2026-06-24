@@ -1,0 +1,210 @@
+# ============================================================
+# crAPI (Completely Ridiculous API) - Scan Configuration
+# ============================================================
+# Target: OWASP crAPI — a vehicle management API deliberately
+#         built with the OWASP API Security Top 10 vulnerabilities.
+#
+# Setup:  docker compose -f docker-compose.yml up -d
+#         from https://github.com/OWASP/crAPI
+#         Default UI: http://localhost:8888
+#         Default API: http://localhost:8888
+# ============================================================
+
+target:
+  base_url: "http://localhost:8888"
+  spec_file: ""                        # crAPI ships an OpenAPI spec but we define endpoints manually
+  auth:
+    type: "jwt"
+    token: ""                          # Filled at runtime by run_crapi_scan.py
+    username: "test@example.com"       # Register this user via the script
+    password: "Test1234!"
+    login_endpoint: "/identity/api/auth/login"
+    token_field: "token"
+
+# -------------------------------------------------------
+# Endpoints to test — mapped to known crAPI attack surface
+# -------------------------------------------------------
+endpoints:
+  # ---- Identity Service ----
+  - method: POST
+    path: /identity/api/auth/signup
+    description: "User registration"
+    params: { name: "test", email: "test@example.com", number: "1234567890", password: "Test1234!" }
+
+  - method: POST
+    path: /identity/api/auth/login
+    description: "User login - JWT issuance"
+    params: { email: "test@example.com", password: "Test1234!" }
+
+  - method: GET
+    path: /identity/api/v2/user/dashboard
+    description: "User dashboard - may leak internal data"
+    auth_required: true
+
+  - method: PUT
+    path: /identity/api/v2/user/change-email
+    description: "Email change - test auth bypass"
+    auth_required: true
+    params: { old_email: "test@example.com", new_email: "hacked@evil.com" }
+
+  - method: POST
+    path: /identity/api/auth/forget-password
+    description: "Password reset - OTP brute force target"
+    params: { email: "test@example.com" }
+
+  - method: POST
+    path: /identity/api/auth/v3/check-otp
+    description: "OTP verification - no rate limit (API4)"
+    params: { email: "test@example.com", otp: "1234" }
+
+  # ---- Community Service ----
+  - method: GET
+    path: /community/api/v2/community/posts/recent
+    description: "Recent forum posts"
+    auth_required: true
+
+  - method: POST
+    path: /community/api/v2/community/posts
+    description: "Create forum post"
+    auth_required: true
+    params: { title: "Test Post", content: "Test body" }
+
+  - method: GET
+    path: /community/api/v2/community/posts/{id}
+    description: "Single post - BOLA target"
+    auth_required: true
+
+  - method: POST
+    path: /community/api/v2/community/posts/{id}/comment
+    description: "Comment on post"
+    auth_required: true
+    params: { content: "Test comment" }
+
+  # ---- Workshop Service (Vehicle Management) ----
+  - method: GET
+    path: /workshop/api/shop/products
+    description: "Product listing"
+    auth_required: true
+
+  - method: POST
+    path: /workshop/api/shop/orders
+    description: "Place order — manipulate quantity/price (API6 Mass Assignment)"
+    auth_required: true
+    params: { product_id: 1, quantity: 1 }
+
+  - method: GET
+    path: /workshop/api/shop/orders/{id}
+    description: "Order details - BOLA target"
+    auth_required: true
+
+  - method: GET
+    path: /workshop/api/shop/orders/all
+    description: "All orders - potential data leak"
+    auth_required: true
+
+  - method: GET
+    path: /workshop/api/mechanic/
+    description: "Mechanic service report — BOLA via report_id"
+    auth_required: true
+
+  - method: GET
+    path: /workshop/api/mechanic/mechanic_report
+    description: "Mechanic report - access other users' reports"
+    auth_required: true
+
+  - method: POST
+    path: /workshop/api/merchant/contact_mechanic
+    description: "Contact mechanic - SSRF target (API7)"
+    auth_required: true
+    params: { mechanic_api: "http://localhost:8888/workshop/api/mechanic/receive_report", mechanic_code: "TRAC_JHN", number_of_repeats: 1, report_id: 1 }
+
+  # ---- Vehicle Endpoints (BOLA prime targets) ----
+  - method: GET
+    path: /identity/api/v2/vehicle/vehicles
+    description: "List user vehicles — returns vehicle UUIDs"
+    auth_required: true
+
+  - method: GET
+    path: /identity/api/v2/vehicle/{id}/location
+    description: "Vehicle location - BOLA with UUID"
+    auth_required: true
+
+  - method: POST
+    path: /workshop/api/shop/orders/return_order
+    description: "Return order - test manipulation"
+    auth_required: true
+    params: { order_id: 1 }
+
+  - method: PUT
+    path: /workshop/api/shop/orders/{id}
+    description: "Update order - mass assignment (status field)"
+    auth_required: true
+    params: { status: "delivered" }
+
+# -------------------------------------------------------
+# Module-specific tuning for crAPI
+# -------------------------------------------------------
+modules:
+  auth_bypass:
+    enabled: true
+    jwt_algorithms: ["none", "HS256"]
+    test_expired: true
+    test_tampered: true
+    test_none_algorithm: true
+    test_weak_secrets:
+      - "crapi-secret"
+      - "secret"
+      - "crapi"
+      - "password"
+      - "123456"
+
+  bola_idor:
+    enabled: true
+    id_range: [1, 15]
+    id_field_names: ["id", "user_id", "vehicle_id", "order_id", "report_id"]
+    test_methods: ["GET", "PUT", "DELETE"]
+
+  fuzzer:
+    enabled: true
+    max_payloads_per_param: 20
+    test_sql_injection: true
+    test_xss: true
+    test_command_injection: true
+    test_type_confusion: true
+    test_boundary_values: true
+    timeout_seconds: 10
+
+  rate_limit:
+    enabled: true
+    requests_count: 60
+    time_window_seconds: 10
+    threshold_percentage: 90
+
+  data_exposure:
+    enabled: true
+    sensitive_patterns:
+      - "password"
+      - "token"
+      - "api_key"
+      - "ssn"
+      - "credit_card"
+      - "vin"
+      - "pincode"
+      - "otp"
+      - "secret"
+    check_verbose_errors: true
+    check_stack_traces: true
+    check_internal_ips: true
+
+reporting:
+  output_dir: "./reports/crapi"
+  formats: ["json", "html", "markdown"]
+  include_evidence: true
+  include_request_response: true
+
+general:
+  timeout: 15
+  delay_between_requests: 0.2
+  user_agent: "API-Security-Tester/1.0 (crAPI-Scan)"
+  verify_ssl: false
+  verbose: true

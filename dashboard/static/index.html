@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>API Security Framework — Dashboard</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+:root {
+  --bg: #0d1117; --bg2: #161b22; --bg3: #1c2333;
+  --fg: #c9d1d9; --fg2: #8b949e; --fg3: #484f58;
+  --accent: #58a6ff; --accent2: #388bfd;
+  --critical: #f85149; --high: #f0883e; --medium: #d29922;
+  --low: #3fb950; --info: #58a6ff;
+  --border: #30363d; --card-radius: 12px;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: var(--bg); color: var(--fg); min-height: 100vh; }
+
+.topbar { background: var(--bg2); border-bottom: 1px solid var(--border); padding: 12px 24px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; }
+.topbar h1 { font-size: 16px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+.topbar h1 span { color: var(--accent); }
+.topbar-actions { display: flex; gap: 8px; }
+
+.container { max-width: 1200px; margin: 0 auto; padding: 24px; }
+
+.tabs { display: flex; gap: 4px; margin-bottom: 24px; background: var(--bg2); padding: 4px; border-radius: 8px; width: fit-content; }
+.tab { padding: 8px 16px; border-radius: 6px; cursor: pointer; font-size: 13px; color: var(--fg2); border: none; background: none; transition: all 0.15s; }
+.tab:hover { color: var(--fg); }
+.tab.active { background: var(--bg3); color: var(--fg); font-weight: 500; }
+
+.stats-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-bottom: 24px; }
+.stat-card { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--card-radius); padding: 16px; }
+.stat-label { font-size: 12px; color: var(--fg2); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; }
+.stat-value { font-size: 28px; font-weight: 700; }
+.stat-value.critical { color: var(--critical); }
+.stat-value.high { color: var(--high); }
+.stat-value.medium { color: var(--medium); }
+.stat-value.low { color: var(--low); }
+.stat-value.info { color: var(--info); }
+
+.card { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--card-radius); padding: 20px; margin-bottom: 16px; }
+.card-title { font-size: 15px; font-weight: 600; margin-bottom: 16px; display: flex; align-items: center; justify-content: space-between; }
+
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+
+.finding-row { padding: 12px 16px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 12px; cursor: pointer; transition: background 0.15s; }
+.finding-row:hover { background: var(--bg3); }
+.finding-row:last-child { border-bottom: none; }
+
+.badge { padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; text-transform: uppercase; }
+.badge-critical { background: rgba(248,81,73,0.15); color: var(--critical); }
+.badge-high { background: rgba(240,136,62,0.15); color: var(--high); }
+.badge-medium { background: rgba(210,153,34,0.15); color: var(--medium); }
+.badge-low { background: rgba(63,185,80,0.15); color: var(--low); }
+.badge-info { background: rgba(88,166,255,0.15); color: var(--info); }
+
+.conf-badge { padding: 1px 6px; border-radius: 3px; font-size: 10px; font-weight: 500; }
+.conf-high { background: rgba(63,185,80,0.15); color: var(--low); }
+.conf-medium { background: rgba(210,153,34,0.15); color: var(--medium); }
+.conf-low { background: rgba(240,136,62,0.15); color: var(--high); }
+
+.finding-title { font-size: 14px; flex: 1; }
+.finding-endpoint { font-size: 12px; color: var(--fg2); font-family: monospace; }
+.finding-module { font-size: 11px; color: var(--fg3); }
+
+.owasp-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+.owasp-item { background: var(--bg3); border-radius: 8px; padding: 12px; text-align: center; border: 1px solid var(--border); }
+.owasp-item.covered { border-color: var(--low); background: rgba(63,185,80,0.08); }
+.owasp-item .owasp-id { font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+.owasp-item .owasp-name { font-size: 10px; color: var(--fg2); line-height: 1.3; }
+.owasp-item .owasp-count { font-size: 18px; font-weight: 700; margin: 6px 0 2px; }
+
+.risk-circle { width: 120px; height: 120px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-direction: column; margin: 0 auto 12px; }
+.risk-score { font-size: 36px; font-weight: 700; }
+.risk-label { font-size: 12px; text-transform: uppercase; letter-spacing: 1px; }
+
+.report-list { list-style: none; }
+.report-item { padding: 12px 16px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 12px; cursor: pointer; transition: background 0.15s; }
+.report-item:hover { background: var(--bg3); }
+.report-target { font-size: 14px; font-weight: 500; flex: 1; }
+.report-date { font-size: 12px; color: var(--fg2); }
+.report-findings { font-size: 13px; font-weight: 600; }
+
+.btn { padding: 8px 16px; border-radius: 6px; border: 1px solid var(--border); background: var(--bg3); color: var(--fg); font-size: 13px; cursor: pointer; transition: all 0.15s; }
+.btn:hover { border-color: var(--accent); color: var(--accent); }
+.btn-primary { background: var(--accent2); border-color: var(--accent2); color: #fff; }
+.btn-primary:hover { background: var(--accent); border-color: var(--accent); }
+
+select { padding: 8px 12px; border-radius: 6px; border: 1px solid var(--border); background: var(--bg3); color: var(--fg); font-size: 13px; }
+
+.modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 200; display: flex; align-items: center; justify-content: center; }
+.modal { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--card-radius); padding: 24px; max-width: 500px; width: 90%; }
+.modal h3 { margin-bottom: 16px; }
+
+.finding-detail { padding: 16px; background: var(--bg3); border-radius: 8px; margin-top: 8px; font-size: 13px; line-height: 1.6; }
+.finding-detail pre { background: var(--bg); padding: 12px; border-radius: 6px; margin-top: 8px; overflow-x: auto; font-size: 12px; color: var(--fg2); }
+
+.page { display: none; }
+.page.active { display: block; }
+
+.empty-state { text-align: center; padding: 48px 24px; color: var(--fg2); }
+.empty-state p { margin-top: 8px; font-size: 14px; }
+
+.scan-status { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; }
+.scan-dot { width: 8px; height: 8px; border-radius: 50%; }
+.scan-dot.running { background: var(--medium); animation: pulse 1s infinite; }
+.scan-dot.completed { background: var(--low); }
+.scan-dot.error { background: var(--critical); }
+@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <h1><span>&#9741;</span> API Security Framework</h1>
+  <div class="topbar-actions">
+    <button class="btn" onclick="refreshData()">Refresh</button>
+    <button class="btn btn-primary" onclick="showScanModal()">New scan</button>
+  </div>
+</div>
+
+<div class="container">
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('dashboard')">Dashboard</button>
+    <button class="tab" onclick="switchTab('reports')">Reports</button>
+    <button class="tab" onclick="switchTab('findings')">Findings</button>
+    <button class="tab" onclick="switchTab('owasp')">OWASP coverage</button>
+    <button class="tab" onclick="switchTab('scans')">Scans</button>
+  </div>
+
+  <!-- Dashboard page -->
+  <div id="page-dashboard" class="page active">
+    <div class="stats-grid" id="stats-grid"></div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">Severity distribution</div>
+        <div style="position: relative; height: 260px;"><canvas id="severityChart"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Risk score</div>
+        <div id="risk-display" style="text-align: center; padding-top: 20px;"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Recent findings</div>
+      <div id="recent-findings"></div>
+    </div>
+  </div>
+
+  <!-- Reports page -->
+  <div id="page-reports" class="page">
+    <div class="card">
+      <div class="card-title">Scan reports</div>
+      <ul class="report-list" id="report-list"></ul>
+    </div>
+  </div>
+
+  <!-- Findings page -->
+  <div id="page-findings" class="page">
+    <div style="display: flex; gap: 8px; margin-bottom: 16px;">
+      <select id="filter-severity" onchange="renderFindings()">
+        <option value="">All severities</option>
+        <option value="CRITICAL">Critical</option>
+        <option value="HIGH">High</option>
+        <option value="MEDIUM">Medium</option>
+        <option value="LOW">Low</option>
+        <option value="INFO">Info</option>
+      </select>
+      <select id="filter-module" onchange="renderFindings()">
+        <option value="">All modules</option>
+        <option value="auth_bypass">Auth bypass</option>
+        <option value="bola_idor">BOLA/IDOR</option>
+        <option value="fuzzer">Fuzzer</option>
+        <option value="rate_limit">Rate limit</option>
+        <option value="data_exposure">Data exposure</option>
+      </select>
+    </div>
+    <div class="card">
+      <div class="card-title">All findings <span id="findings-count" style="font-size:12px;color:var(--fg2);font-weight:400;"></span></div>
+      <div id="findings-list"></div>
+    </div>
+  </div>
+
+  <!-- OWASP page -->
+  <div id="page-owasp" class="page">
+    <div class="card">
+      <div class="card-title">OWASP API security top 10 coverage</div>
+      <div class="owasp-grid" id="owasp-grid"></div>
+    </div>
+    <div class="card" style="margin-top:16px;">
+      <div class="card-title">Coverage by category</div>
+      <div style="position: relative; height: 300px;"><canvas id="owaspChart"></canvas></div>
+    </div>
+  </div>
+
+  <!-- Scans page -->
+  <div id="page-scans" class="page">
+    <div class="card">
+      <div class="card-title">Active and recent scans</div>
+      <div id="scans-list"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Scan modal -->
+<div id="scan-modal" class="modal-overlay" style="display:none;" onclick="if(event.target===this)closeScanModal()">
+  <div class="modal">
+    <h3>Start new scan</h3>
+    <div style="margin-bottom:12px;">
+      <label style="font-size:13px;color:var(--fg2);display:block;margin-bottom:4px;">Configuration</label>
+      <select id="scan-config" style="width:100%;"></select>
+    </div>
+    <div style="margin-bottom:16px;">
+      <label style="font-size:13px;color:var(--fg2);display:block;margin-bottom:4px;">Modules (leave empty for all)</label>
+      <input type="text" id="scan-modules" placeholder="e.g. auth_bypass,bola_idor" style="width:100%;padding:8px 12px;border-radius:6px;border:1px solid var(--border);background:var(--bg3);color:var(--fg);font-size:13px;">
+    </div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;">
+      <button class="btn" onclick="closeScanModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="launchScan()">Launch scan</button>
+    </div>
+  </div>
+</div>
+
+<!-- Finding detail modal -->
+<div id="finding-modal" class="modal-overlay" style="display:none;" onclick="if(event.target===this)this.style.display='none'">
+  <div class="modal" style="max-width:650px;">
+    <div id="finding-detail-content"></div>
+    <div style="margin-top:16px;text-align:right;">
+      <button class="btn" onclick="document.getElementById('finding-modal').style.display='none'">Close</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const API = 'http://localhost:5001/api';
+let allReports = [];
+let allFindings = [];
+let currentReport = null;
+let severityChartInstance = null;
+let owaspChartInstance = null;
+
+async function fetchJSON(url) {
+  try {
+    const r = await fetch(url);
+    if (!r.ok) return null;
+    return await r.json();
+  } catch(e) { return null; }
+}
+
+async function refreshData() {
+  const [reports, stats] = await Promise.all([
+    fetchJSON(`${API}/reports`),
+    fetchJSON(`${API}/stats`)
+  ]);
+
+  allReports = reports || [];
+  allFindings = [];
+
+  if (allReports.length > 0) {
+    const latest = await fetchJSON(`${API}/reports/${allReports[0].id}`);
+    if (latest) {
+      currentReport = latest;
+      allFindings = latest.findings || [];
+    }
+  }
+
+  renderDashboard(stats);
+  renderReportList();
+  renderFindings();
+  renderOWASP();
+  renderScans();
+}
+
+function renderDashboard(stats) {
+  const grid = document.getElementById('stats-grid');
+  const s = stats || { total_reports: 0, total_findings: 0, severity_totals: {} };
+  const sev = s.severity_totals || {};
+
+  grid.innerHTML = `
+    <div class="stat-card"><div class="stat-label">Critical</div><div class="stat-value critical">${sev.CRITICAL||0}</div></div>
+    <div class="stat-card"><div class="stat-label">High</div><div class="stat-value high">${sev.HIGH||0}</div></div>
+    <div class="stat-card"><div class="stat-label">Medium</div><div class="stat-value medium">${sev.MEDIUM||0}</div></div>
+    <div class="stat-card"><div class="stat-label">Low</div><div class="stat-value low">${sev.LOW||0}</div></div>
+    <div class="stat-card"><div class="stat-label">Info</div><div class="stat-value info">${sev.INFO||0}</div></div>
+  `;
+
+  renderSeverityChart(sev);
+  renderRiskDisplay();
+  renderRecentFindings();
+}
+
+function renderSeverityChart(sev) {
+  const ctx = document.getElementById('severityChart');
+  if (severityChartInstance) severityChartInstance.destroy();
+  severityChartInstance = new Chart(ctx, {
+    type: 'doughnut',
+    data: {
+      labels: ['Critical', 'High', 'Medium', 'Low', 'Info'],
+      datasets: [{
+        data: [sev.CRITICAL||0, sev.HIGH||0, sev.MEDIUM||0, sev.LOW||0, sev.INFO||0],
+        backgroundColor: ['#f85149','#f0883e','#d29922','#3fb950','#58a6ff'],
+        borderColor: '#161b22', borderWidth: 2
+      }]
+    },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { color: '#8b949e', padding: 12, font: { size: 11 } } } } }
+  });
+}
+
+function renderRiskDisplay() {
+  const el = document.getElementById('risk-display');
+  if (!currentReport || !currentReport.risk_assessment) {
+    el.innerHTML = '<div class="empty-state"><p>No scan data yet</p></div>';
+    return;
+  }
+  const risk = currentReport.risk_assessment;
+  const colors = { PASS:'#3fb950', LOW:'#3fb950', MEDIUM:'#d29922', HIGH:'#f0883e', CRITICAL:'#f85149' };
+  const c = colors[risk.rating] || '#58a6ff';
+  el.innerHTML = `
+    <div class="risk-circle" style="border: 4px solid ${c};">
+      <div class="risk-score" style="color:${c};">${risk.score}</div>
+      <div class="risk-label" style="color:${c};">${risk.rating}</div>
+    </div>
+    <p style="font-size:13px;color:var(--fg2);max-width:300px;margin:0 auto;">${risk.description||''}</p>
+  `;
+}
+
+function renderRecentFindings() {
+  const el = document.getElementById('recent-findings');
+  if (allFindings.length === 0) {
+    el.innerHTML = '<div class="empty-state"><p>No findings to display. Run a scan to see results.</p></div>';
+    return;
+  }
+  el.innerHTML = allFindings.slice(0, 8).map((f, i) => buildFindingRow(f, i)).join('');
+}
+
+function buildFindingRow(f, idx) {
+  const sevClass = (f.severity||'info').toLowerCase();
+  const conf = f.evidence && f.evidence.confidence;
+  const confBadge = conf ? `<span class="conf-badge conf-${conf.label.toLowerCase()}">Conf: ${conf.label}</span>` : '';
+  return `<div class="finding-row" onclick="showFinding(${idx})">
+    <span class="badge badge-${sevClass}">${f.severity}</span>
+    <span class="finding-title">${esc(f.title)}</span>
+    ${confBadge}
+    <span class="finding-endpoint">${esc(f.method||'')} ${esc(f.endpoint||'')}</span>
+    <span class="finding-module">${esc(f.module||'')}</span>
+  </div>`;
+}
+
+function renderFindings() {
+  const sevFilter = document.getElementById('filter-severity').value;
+  const modFilter = document.getElementById('filter-module').value;
+  let filtered = allFindings.filter(f => {
+    if (sevFilter && f.severity !== sevFilter) return false;
+    if (modFilter && f.module !== modFilter) return false;
+    return true;
+  });
+  document.getElementById('findings-count').textContent = `(${filtered.length} of ${allFindings.length})`;
+  const el = document.getElementById('findings-list');
+  if (filtered.length === 0) {
+    el.innerHTML = '<div class="empty-state"><p>No matching findings</p></div>';
+    return;
+  }
+  el.innerHTML = filtered.map((f, i) => buildFindingRow(f, allFindings.indexOf(f))).join('');
+}
+
+function showFinding(idx) {
+  const f = allFindings[idx];
+  if (!f) return;
+  const sevClass = (f.severity||'info').toLowerCase();
+  const modal = document.getElementById('finding-modal');
+  const content = document.getElementById('finding-detail-content');
+  let evidenceHTML = '';
+  if (f.evidence && Object.keys(f.evidence).length > 0) {
+    evidenceHTML = `<pre>${esc(JSON.stringify(f.evidence, null, 2))}</pre>`;
+  }
+  content.innerHTML = `
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;">
+      <span class="badge badge-${sevClass}">${f.severity}</span>
+      <span style="font-size:16px;font-weight:600;">${esc(f.title)}</span>
+    </div>
+    <div class="finding-detail">
+      <p><strong>Module:</strong> ${esc(f.module||'')}</p>
+      <p><strong>Endpoint:</strong> <code>${esc(f.method||'')} ${esc(f.endpoint||'')}</code></p>
+      ${f.cwe_id ? `<p><strong>CWE:</strong> ${esc(f.cwe_id)}</p>` : ''}
+      ${f.owasp_category ? `<p><strong>OWASP:</strong> ${esc(f.owasp_category)}</p>` : ''}
+      <p style="margin-top:8px;">${esc(f.description||'')}</p>
+      ${f.remediation ? `<p style="margin-top:8px;"><strong>Remediation:</strong> ${esc(f.remediation)}</p>` : ''}
+      ${evidenceHTML}
+    </div>
+  `;
+  modal.style.display = 'flex';
+}
+
+function renderReportList() {
+  const el = document.getElementById('report-list');
+  if (allReports.length === 0) {
+    el.innerHTML = '<div class="empty-state"><p>No reports found. Run a scan first.</p></div>';
+    return;
+  }
+  el.innerHTML = allReports.map(r => `
+    <li class="report-item" onclick="loadReport('${r.id}')">
+      <span class="badge badge-${(r.risk_rating||'info').toLowerCase()}">${r.risk_rating||'N/A'}</span>
+      <span class="report-target">${esc(r.target)}</span>
+      <span class="report-findings">${r.total_findings} findings</span>
+      <span class="report-date">${esc(r.date)}</span>
+    </li>
+  `).join('');
+}
+
+async function loadReport(id) {
+  const data = await fetchJSON(`${API}/reports/${id}`);
+  if (data) {
+    currentReport = data;
+    allFindings = data.findings || [];
+    renderDashboard({ total_reports: allReports.length, total_findings: allFindings.length, severity_totals: countSeverities(allFindings) });
+    renderFindings();
+    renderOWASP();
+    switchTab('dashboard');
+  }
+}
+
+function countSeverities(findings) {
+  const c = { CRITICAL: 0, HIGH: 0, MEDIUM: 0, LOW: 0, INFO: 0 };
+  findings.forEach(f => { c[f.severity] = (c[f.severity]||0) + 1; });
+  return c;
+}
+
+function renderOWASP() {
+  const grid = document.getElementById('owasp-grid');
+  const owaspCategories = {
+    'API1:2023': 'Broken object level authorization',
+    'API2:2023': 'Broken authentication',
+    'API3:2023': 'Broken object property level auth',
+    'API4:2023': 'Unrestricted resource consumption',
+    'API5:2023': 'Broken function level auth',
+    'API6:2023': 'Unrestricted access to business flows',
+    'API7:2023': 'Server side request forgery',
+    'API8:2023': 'Security misconfiguration',
+    'API9:2023': 'Improper inventory management',
+    'API10:2023': 'Unsafe consumption of APIs',
+  };
+
+  let coverage = {};
+  if (currentReport && currentReport.owasp_coverage) {
+    coverage = currentReport.owasp_coverage;
+  }
+
+  const chartData = [];
+  grid.innerHTML = Object.entries(owaspCategories).map(([id, name]) => {
+    const cov = coverage[id] || {};
+    const isCovered = cov.covered || false;
+    const count = cov.finding_count || 0;
+    chartData.push({ id, name, count, covered: isCovered });
+    return `<div class="owasp-item ${isCovered?'covered':''}">
+      <div class="owasp-id">${id.split(':')[0]}</div>
+      <div class="owasp-count" style="color:${isCovered?'var(--low)':'var(--fg3)'}">${count}</div>
+      <div class="owasp-name">${name}</div>
+    </div>`;
+  }).join('');
+
+  const ctx = document.getElementById('owaspChart');
+  if (owaspChartInstance) owaspChartInstance.destroy();
+  owaspChartInstance = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: chartData.map(d => d.id.split(':')[0]),
+      datasets: [{
+        label: 'Findings',
+        data: chartData.map(d => d.count),
+        backgroundColor: chartData.map(d => d.covered ? 'rgba(63,185,80,0.6)' : 'rgba(72,79,88,0.4)'),
+        borderColor: chartData.map(d => d.covered ? '#3fb950' : '#484f58'),
+        borderWidth: 1, borderRadius: 4
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      scales: { y: { beginAtZero: true, ticks: { color: '#8b949e', stepSize: 1 }, grid: { color: '#30363d' } }, x: { ticks: { color: '#8b949e', maxRotation: 45 }, grid: { display: false } } },
+      plugins: { legend: { display: false } }
+    }
+  });
+}
+
+async function renderScans() {
+  const scans = await fetchJSON(`${API}/scan/active`);
+  const el = document.getElementById('scans-list');
+  if (!scans || Object.keys(scans).length === 0) {
+    el.innerHTML = '<div class="empty-state"><p>No scans recorded in this session. Click "New scan" to start one.</p></div>';
+    return;
+  }
+  el.innerHTML = Object.entries(scans).map(([id, s]) => `
+    <div class="finding-row">
+      <span class="scan-status"><span class="scan-dot ${s.status}"></span>${s.status}</span>
+      <span class="finding-title">${esc(s.config)}</span>
+      <span style="font-size:13px;font-weight:600;">${s.findings||0} findings</span>
+      <span class="finding-endpoint">${esc(s.started)}</span>
+    </div>
+  `).join('');
+}
+
+async function showScanModal() {
+  const configs = await fetchJSON(`${API}/configs`);
+  const sel = document.getElementById('scan-config');
+  sel.innerHTML = (configs||[]).map(c => `<option value="${c.name}">${c.name}</option>`).join('');
+  document.getElementById('scan-modal').style.display = 'flex';
+}
+function closeScanModal() { document.getElementById('scan-modal').style.display = 'none'; }
+
+async function launchScan() {
+  const config = document.getElementById('scan-config').value;
+  const modules = document.getElementById('scan-modules').value;
+  closeScanModal();
+  await fetch(`${API}/scan/start`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ config, modules })
+  });
+  switchTab('scans');
+  setTimeout(renderScans, 2000);
+  setTimeout(renderScans, 10000);
+}
+
+function switchTab(name) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelector(`.tab[onclick*="${name}"]`).classList.add('active');
+  document.getElementById(`page-${name}`).classList.add('active');
+}
+
+function esc(s) {
+  if (!s) return '';
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+refreshData();
+setInterval(refreshData, 30000);
+</script>
+</body>
+</html>
